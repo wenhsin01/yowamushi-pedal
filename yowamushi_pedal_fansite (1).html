@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>飆速宅男 — YOWAMUSHI PEDAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #C0392B;
+    --red-deep: #922B21;
+    --orange: #E67E22;
+    --orange-light: #F39C12;
+    --cream: #FDF6EE;
+    --charcoal: #1C1C1C;
+    --gray: #555;
+    --gray-light: #999;
+    --white: #fff;
+    --section-gap: 80px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    background: rgba(28,28,28,0.96);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    height: 60px;
+    border-bottom: 2px solid var(--red);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 3px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--orange); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--orange);
+    transition: width 0.25s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    background: var(--charcoal);
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 5% 60px;
+  }
+  .hero-bg-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0.04;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 640px; }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: inline-block;
+    width: 32px; height: 1px; background: var(--orange);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 110px);
+    color: var(--white);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .hero-title .accent { color: var(--red); display: block; }
+  .hero-subtitle {
+    font-size: 15px; color: rgba(255,255,255,0.55);
+    max-width: 420px; margin-bottom: 40px; line-height: 1.8;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--red); color: var(--white);
+    text-decoration: none;
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 14px 28px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .hero-cta:hover { background: var(--red-deep); transform: translateY(-1px); }
+  .hero-cta svg { width: 14px; height: 14px; }
+  .hero-stats {
+    position: absolute; right: 5%; bottom: 60px;
+    display: flex; gap: 40px;
+    border-left: 2px solid var(--red);
+    padding-left: 24px;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; color: var(--white); line-height: 1;
+  }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ── SECTION BASE ── */
+  section { padding: var(--section-gap) 5%; }
+  .section-label {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--red); margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 52px);
+    color: var(--charcoal); letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .section-lead {
+    font-size: 15px; color: var(--gray); max-width: 520px;
+    margin-bottom: 48px; line-height: 1.8;
+  }
+  .divider {
+    width: 40px; height: 3px; background: var(--red);
+    margin-bottom: 32px;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--cream); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .about-text p { font-size: 15px; color: var(--gray); line-height: 1.9; margin-bottom: 16px; }
+  .about-quote {
+    border-left: 3px solid var(--orange);
+    padding: 16px 20px;
+    background: #fff;
+    font-size: 16px; color: var(--charcoal);
+    font-style: italic; margin-top: 24px;
+    line-height: 1.7;
+  }
+  .about-card {
+    background: var(--charcoal);
+    padding: 36px 32px;
+    color: var(--white);
+  }
+  .about-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 2px; color: var(--orange);
+    margin-bottom: 20px;
+  }
+  .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: rgba(255,255,255,0.45); }
+  .info-val { color: var(--white); font-weight: 500; text-align: right; }
+
+  /* ── CHARACTERS ── */
+  #characters { background: var(--charcoal); }
+  #characters .section-title { color: var(--white); }
+  .chars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px; }
+  .char-card {
+    background: #242424;
+    padding: 28px 24px 24px;
+    position: relative; overflow: hidden;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .char-card:hover { background: #2e2e2e; }
+  .char-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; width: 3px; height: 0;
+    background: var(--red);
+    transition: height 0.3s ease;
+  }
+  .char-card:hover::before { height: 100%; }
+  .char-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px; color: rgba(255,255,255,0.05);
+    line-height: 1; position: absolute; top: 12px; right: 16px;
+  }
+  .char-badge {
+    display: inline-block; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 3px 8px;
+    background: var(--red); color: var(--white);
+    margin-bottom: 12px;
+  }
+  .char-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; color: var(--white); letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .char-jp { font-size: 11px; color: rgba(255,255,255,0.35); margin-bottom: 12px; }
+  .char-desc { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+
+  /* ── STORY ── */
+  #story { background: #fff; }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .story-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+  }
+  .story-tile {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px; font-size: 13px;
+  }
+  .tile-red { background: var(--red); color: var(--white); font-size: 28px; }
+  .tile-orange { background: var(--orange); color: var(--white); }
+  .tile-dark { background: var(--charcoal); color: rgba(255,255,255,0.6); font-size: 11px; letter-spacing: 3px; }
+  .tile-cream { background: var(--cream); color: var(--charcoal); }
+  .arc-list { list-style: none; }
+  .arc-item { display: flex; gap: 20px; margin-bottom: 28px; }
+  .arc-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; color: var(--red);
+    line-height: 1; flex-shrink: 0; width: 40px;
+  }
+  .arc-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .arc-body p { font-size: 13px; color: var(--gray); line-height: 1.7; }
+
+  /* ── LINKS ── */
+  #links { background: var(--cream); }
+  .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .link-card {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.07);
+    padding: 24px 20px;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s, transform 0.15s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .link-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .link-icon {
+    width: 36px; height: 36px;
+    background: #FEF0EE;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 4px;
+  }
+  .link-tag {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--red);
+  }
+  .link-title { font-size: 14px; font-weight: 700; color: var(--charcoal); }
+  .link-desc { font-size: 12px; color: var(--gray-light); line-height: 1.6; }
+  .ext-badge {
+    font-size: 10px; color: var(--gray-light);
+    margin-top: auto; padding-top: 8px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--charcoal); }
+  #contact .section-title { color: var(--white); }
+  #contact .section-lead { color: rgba(255,255,255,0.45); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .contact-info { }
+  .contact-item { display: flex; gap: 16px; margin-bottom: 28px; align-items: flex-start; }
+  .contact-dot {
+    width: 8px; height: 8px; background: var(--red);
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .contact-item h4 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+  .contact-item p { font-size: 14px; color: var(--white); }
+  .contact-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-input {
+    background: #2a2a2a; border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); padding: 12px 16px;
+    font-family: inherit; font-size: 13px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--orange); }
+  .form-input::placeholder { color: rgba(255,255,255,0.25); }
+  textarea.form-input { resize: vertical; min-height: 100px; }
+  .form-btn {
+    background: var(--red); color: var(--white);
+    border: none; padding: 13px 28px;
+    font-family: inherit; font-size: 12px; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer;
+    transition: background 0.2s; align-self: flex-start;
+  }
+  .form-btn:hover { background: var(--red-deep); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #111; padding: 24px 5%;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  footer p { font-size: 11px; color: rgba(255,255,255,0.25); letter-spacing: 1px; }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; color: rgba(255,255,255,0.3); letter-spacing: 3px;
+  }
+  .footer-logo span { color: var(--red); }
+
+  /* ── Road stripe decoration ── */
+  .road-stripe {
+    height: 4px;
+    background: repeating-linear-gradient(to right, var(--red) 0, var(--red) 24px, transparent 24px, transparent 36px);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">YOWAMUSHI <span>PEDAL</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">關於</a></li>
+    <li><a href="#characters">角色</a></li>
+    <li><a href="#story">劇情</a></li>
+    <li><a href="#links">連結</a></li>
+    <li><a href="#contact">聯絡</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <svg class="hero-bg-lines" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" stroke-width="0.5"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grid)"/>
+    <line x1="0" y1="400" x2="1200" y2="200" stroke="white" stroke-width="1"/>
+    <line x1="0" y1="500" x2="1200" y2="300" stroke="white" stroke-width="0.5"/>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">弱虫ペダル · 渡辺航 · 秋田書店</p>
+    <h1 class="hero-title">
+      飆速
+      <span class="accent">宅男</span>
+    </h1>
+    <p class="hero-subtitle">
+      一名熱愛動漫的高中生小野田坂道，在沒有察覺的情況下鍛鍊出強大的爬坡能力，從此踏上了公路競速的熱血旅程。
+    </p>
+    <a href="#about" class="hero-cta">
+      探索故事
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">596</div>
+      <div class="stat-label">話數</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5</div>
+      <div class="stat-label">動畫季</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2008</div>
+      <div class="stat-label">連載開始</div>
+    </div>
+  </div>
+</section>
+
+<div class="road-stripe"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label">作品介紹</p>
+  <h2 class="section-title">飆速宅男</h2>
+  <div class="divider"></div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>《飆速宅男》（弱虫ペダル）是由渡辺航創作的日本少年漫畫，自2008年起在秋田書店的《週刊少年冠軍》連載，至今已超過十五年，是日本運動漫畫的代表作之一。</p>
+      <p>故事以公路自行車競賽為主軸，透過主角小野田坂道在千葉縣立總北高中自行車競技部的成長歷程，描繪出熱血、友情與超越自我極限的青春主題。</p>
+      <blockquote class="about-quote">
+        「只要盡全力踩踏板，一定能到達目標的地方。」<br>
+        <small style="font-size:12px; color:var(--gray-light);">— 小野田坂道</small>
+      </blockquote>
+      <blockquote class="about-quote" style="margin-top:12px; border-left-color:var(--red)">
+        「我不是為了任何人而騎，我是為了自己而騎。但正因如此，我才能成為大家的力量。」<br>
+        <small style="font-size:12px; color:var(--gray-light);">— 今泉俊輔</small>
+      </blockquote>
+      <blockquote class="about-quote" style="margin-top:12px; border-left-color:#444">
+        「風在呼喚我。山在等著我。只要還能呼吸，我就繼續往上衝。」<br>
+        <small style="font-size:12px; color:var(--gray-light);">— 真波山岳</small>
+      </blockquote>
+      <blockquote class="about-quote" style="margin-top:12px; border-left-color:var(--orange)">
+        「大阪男兒絕對不會在這種地方停下來！速度，就是我的靈魂！」<br>
+        <small style="font-size:12px; color:var(--gray-light);">— 鳴子章吉</small>
+      </blockquote>
+      <blockquote class="about-quote" style="margin-top:12px; border-left-color:var(--red-deep)">
+        「勝利不是個人的榮耀，是全隊把命運交到最後那個人手上的結果。」<br>
+        <small style="font-size:12px; color:var(--gray-light);">— 金城真護</small>
+      </blockquote>
+    </div>
+    <div class="about-card">
+      <h3>作品資訊</h3>
+      <div class="info-row"><span class="info-key">原作者</span><span class="info-val">渡辺航</span></div>
+      <div class="info-row"><span class="info-key">出版社</span><span class="info-val">秋田書店</span></div>
+      <div class="info-row"><span class="info-key">連載雜誌</span><span class="info-val">週刊少年冠軍</span></div>
+      <div class="info-row"><span class="info-key">連載期間</span><span class="info-val">2008年 — 至今</span></div>
+      <div class="info-row"><span class="info-key">動畫製作</span><span class="info-val">TMS Entertainment</span></div>
+      <div class="info-row"><span class="info-key">動畫季數</span><span class="info-val">5季（2013–2022）</span></div>
+      <div class="info-row"><span class="info-key">類型</span><span class="info-val">少年 · 運動 · 熱血</span></div>
+      <div class="info-row"><span class="info-key">真人電影</span><span class="info-val">2015年</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters">
+  <p class="section-label" style="color:var(--orange)">主要角色</p>
+  <h2 class="section-title">競技者們</h2>
+  <div class="divider"></div>
+  <!-- 總北高中 -->
+  <p style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:var(--orange); margin-bottom:12px; margin-top:8px;">SOUHOKU — 總北高中</p>
+  <div class="chars-grid" style="margin-bottom:3px;">
+    <div class="char-card">
+      <span class="char-num">01</span>
+      <div class="char-badge">總北 · 主角</div>
+      <div class="char-name">小野田 坂道</div>
+      <div class="char-jp">Onoda Sakamichi</div>
+      <div class="char-desc">宅男出身的天才爬坡手，以超人的轉速與不屈不撓的意志克服所有對手。喜歡高喊「よし、行くぞ！」靠著對動漫的熱情燃燒出難以置信的潛能。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">02</span>
+      <div class="char-badge" style="background:var(--orange)">總北 · 全能</div>
+      <div class="char-name">今泉 俊輔</div>
+      <div class="char-jp">Imaizumi Shunsuke</div>
+      <div class="char-desc">全能型選手，擁有卓越的爬坡與衝刺實力，目標是超越宿敵手嶋。外冷內熱，對勝利的執念是全隊最強。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">03</span>
+      <div class="char-badge" style="background:var(--orange)">總北 · 衝刺</div>
+      <div class="char-name">鳴子 章吉</div>
+      <div class="char-jp">Naruko Shoukichi</div>
+      <div class="char-desc">大阪出身的平地衝刺王，個性熱情豪爽，以超高迴轉速在直線路段爆發出驚人最高時速，口頭禪「速い！」</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">04</span>
+      <div class="char-badge" style="background:var(--red-deep)">總北 · 隊長</div>
+      <div class="char-name">金城 真護</div>
+      <div class="char-jp">Kinjou Shingo</div>
+      <div class="char-desc">總北三年級前隊長，鋼鐵般的意志與冷靜戰術頭腦帶領團隊奪冠。以「全力」二字貫徹始終，是全隊最強精神支柱。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">05</span>
+      <div class="char-badge" style="background:var(--red-deep)">總北 · 爬坡</div>
+      <div class="char-name">巻島 裕介</div>
+      <div class="char-jp">Makishima Yuusuke</div>
+      <div class="char-desc">身形纖長的天才爬坡手，獨特的蛇行踩踏技術讓對手難以捉摸。個性孤傲卻對隊友忠誠，英國留學後更上一層樓。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">06</span>
+      <div class="char-badge" style="background:var(--red-deep)">總北 · 輔助</div>
+      <div class="char-name">田所 迅</div>
+      <div class="char-jp">Tadokoro Jin</div>
+      <div class="char-desc">總北前三年最強的平地衝刺手，體型魁梧但爆發力驚人，對後輩充滿溫情。全隊的大哥形象深入人心。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">07</span>
+      <div class="char-badge" style="background:var(--orange)">總北 · 副隊長</div>
+      <div class="char-name">東堂 盡八</div>
+      <div class="char-jp">Toudou Jinpachi</div>
+      <div class="char-desc">…實為箱根學園選手，但與巻島的「山神」宿命對決堪稱全作最精彩對決之一，特此列為必知人物。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">08</span>
+      <div class="char-badge">總北 · 二年</div>
+      <div class="char-name">手嶋 純太</div>
+      <div class="char-jp">Teshima Junta</div>
+      <div class="char-desc">坂道同期的二年級選手，後成為新隊長。沒有突出天賦，但憑藉縝密的戰術思維與不服輸的鬥志彌補先天不足。</div>
+    </div>
+    <div class="char-card">
+      <span class="char-num">09</span>
+      <div class="char-badge">總北 · 二年</div>
+      <div class="char-name">荒木 辰也</div>
+      <div class="char-jp">Aoyagi Hajime</div>
+      <div class="char-desc">手嶋的搭檔，沉默寡言但內心情感豐沛。以穩定的輔助能力支援隊友，雙人組合在全國賽留下深刻印記。</div>
+    </div>
+  </div>
+
+  <!-- 箱根學園 -->
+  <p style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#aaa; margin-bottom:12px; margin-top:32px;">HAKONE GAKUEN — 箱根學園</p>
+  <div class="chars-grid">
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">01</span>
+      <div class="char-badge" style="background:#333">箱根 · 絕對王者</div>
+      <div class="char-name">福富 壽一</div>
+      <div class="char-jp">Fukutomi Juichi</div>
+      <div class="char-desc">箱根學園前隊長，全能型菁英，以「絕對的速度」統領隊伍。冷靜威嚴的王者氣場讓對手望而生畏。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">02</span>
+      <div class="char-badge" style="background:#333">箱根 · 山神</div>
+      <div class="char-name">東堂 盡八</div>
+      <div class="char-jp">Toudou Jinpachi</div>
+      <div class="char-desc">自稱「箱根山神」的頂級爬坡手，與巻島裕介的宿命對決是全作最動人的名場面之一。自戀但重義氣。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">03</span>
+      <div class="char-badge" style="background:#333">箱根 · 衝刺</div>
+      <div class="char-name">手嶋 純太</div>
+      <div class="char-jp">Shinkai Hayato</div>
+      <div class="char-desc">箱根學園前三年衝刺王，外型俊朗，綽號「白兔」。衝刺時的爆發力讓對手無從追趕，是田所最強的剋星。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">04</span>
+      <div class="char-badge" style="background:#333">箱根 · 輔助</div>
+      <div class="char-name">荒北 靖友</div>
+      <div class="char-jp">Arakita Yasutomo</div>
+      <div class="char-desc">外表粗獷豪放，實為全隊最無私的輔助型選手，為隊友犧牲自我是他最閃耀的時刻。全作人氣最高配角之一。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">05</span>
+      <div class="char-badge" style="background:#333">箱根 · 爬坡</div>
+      <div class="char-name">真波 山岳</div>
+      <div class="char-jp">Manami Sangaku</div>
+      <div class="char-desc">天才型爬坡手，感受著山風與重力的詩意騎乘，是小野田最重要的競爭對手與靈魂知己。少言卻讓人印象深刻。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">06</span>
+      <div class="char-badge" style="background:#222">箱根 · 新隊長</div>
+      <div class="char-name">新開 隼人</div>
+      <div class="char-jp">Shinkai Hayato</div>
+      <div class="char-desc">第二代衝刺核心，哥哥新開悠人的背影是他最大的動力。在哥哥受傷後扛起衝刺重任，被稱為「新白兔」。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">07</span>
+      <div class="char-badge" style="background:#222">箱根 · 策略</div>
+      <div class="char-name">泉田 塔一郎</div>
+      <div class="char-jp">Izumida Touichirou</div>
+      <div class="char-desc">個性獨特，以「腹筋Andy & Frank」著稱，是箱根學園令人印象深刻的個性派選手，在衝刺輔助上有出色表現。</div>
+    </div>
+    <div class="char-card" style="border-top: 2px solid #555;">
+      <span class="char-num">08</span>
+      <div class="char-badge" style="background:#222">箱根 · 全能</div>
+      <div class="char-name">黑田 雪成</div>
+      <div class="char-jp">Kuroda Yukinari</div>
+      <div class="char-desc">真波的同期，沉穩內斂的全能選手。對真波的超然天賦既欽佩又不甘示弱，以不服輸的鬥志追趕天才的背影。</div>
+    </div>
+  </div>
+</section>
+
+<div class="road-stripe"></div>
+
+<!-- STORY -->
+<section id="story">
+  <p class="section-label">劇情篇章</p>
+  <h2 class="section-title">熱血の軌跡</h2>
+  <div class="divider"></div>
+  <div class="story-grid">
+    <div class="story-visual">
+      <div class="story-tile tile-red">
+        <span>INTER<br>HIGH</span>
+      </div>
+      <div class="story-tile tile-dark">
+        <span>HAKONE<br>GAKUEN</span>
+      </div>
+      <div class="story-tile tile-cream">
+        <span style="font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:2px; color:var(--charcoal)">YOWAMUSHI<br>PEDAL</span>
+      </div>
+      <div class="story-tile tile-orange">
+        <span>SOUHOKU</span>
+      </div>
+    </div>
+    <div>
+      <ul class="arc-list">
+        <li class="arc-item">
+          <div class="arc-num">01</div>
+          <div class="arc-body">
+            <h4>相遇與起點</h4>
+            <p>坂道為了加入動漫社而開始接觸自行車競技部，在與今泉、鳴子相識後，正式踏上競速之路。</p>
+          </div>
+        </li>
+        <li class="arc-item">
+          <div class="arc-num">02</div>
+          <div class="arc-body">
+            <h4>第一屆全國高中聯賽</h4>
+            <p>總北對決箱根學園，史詩般的三日賽程橫跨山嶽與平地，最終在終點線上演生死之戰。</p>
+          </div>
+        </li>
+        <li class="arc-item">
+          <div class="arc-num">03</div>
+          <div class="arc-body">
+            <h4>新世代崛起</h4>
+            <p>前輩畢業後，坂道以隊長身分帶領新成員，在更艱苦的逆境中重新追求冠軍的榮耀。</p>
+          </div>
+        </li>
+        <li class="arc-item">
+          <div class="arc-num">04</div>
+          <div class="arc-body">
+            <h4>宅男的最終衝刺</h4>
+            <p>在動漫歌曲的旋律中，坂道以獨特的上把姿勢突破體能極限，完成他最閃耀的登頂時刻。</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- LINKS -->
+<section id="links">
+  <p class="section-label">延伸資源</p>
+  <h2 class="section-title">更多連結</h2>
+  <div class="divider"></div>
+  <div class="links-grid">
+    <a href="#about" class="link-card">
+      <div class="link-icon">🚴</div>
+      <div class="link-tag">內部 · 站內</div>
+      <div class="link-title">角色介紹頁</div>
+      <div class="link-desc">深入認識總北與箱根學園的主要角色及其能力特色。</div>
+    </a>
+    <a href="#story" class="link-card">
+      <div class="link-icon">📖</div>
+      <div class="link-tag">內部 · 站內</div>
+      <div class="link-title">劇情年表</div>
+      <div class="link-desc">從新人賽到全國大賽，按時間軸瀏覽各重要賽事篇章。</div>
+    </a>
+    <a href="https://www.akitashoten.co.jp/comics/yowamushipedal" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">📚</div>
+      <div class="link-tag">外部 · 官方</div>
+      <div class="link-title">秋田書店官方頁面</div>
+      <div class="link-desc">查看漫畫最新單行本資訊與作者消息。</div>
+      <div class="ext-badge">↗ akitashoten.co.jp</div>
+    </a>
+    <a href="https://yp-anime.jp" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">🎬</div>
+      <div class="link-tag">外部 · 動畫</div>
+      <div class="link-title">動畫官方網站</div>
+      <div class="link-desc">動畫各季資訊、聲優陣容、音樂與播出時間表。</div>
+      <div class="ext-badge">↗ yp-anime.jp</div>
+    </a>
+    <a href="https://zh.wikipedia.org/wiki/%E9%A3%86%E9%80%9F%E5%AE%85%E7%94%B7" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">🌐</div>
+      <div class="link-tag">外部 · 維基</div>
+      <div class="link-title">維基百科條目</div>
+      <div class="link-desc">詳細的中文作品介紹、角色列表與版權資訊。</div>
+      <div class="ext-badge">↗ zh.wikipedia.org</div>
+    </a>
+    <a href="https://x.com/yowapeda_anime" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">🐦</div>
+      <div class="link-tag">外部 · 社群</div>
+      <div class="link-title">動畫官方 X (Twitter)</div>
+      <div class="link-desc">最新動畫播出消息、活動公告與角色圖卡。</div>
+      <div class="ext-badge">↗ x.com</div>
+    </a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label" style="color:var(--orange)">聯絡我們</p>
+  <h2 class="section-title">傳送訊息</h2>
+  <p class="section-lead">對本站有任何意見、內容補充或合作提案，歡迎透過以下方式與我們聯絡。</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        <div>
+          <h4>電子郵件</h4>
+          <p>yowapeda.fansite@example.com</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        <div>
+          <h4>更新頻率</h4>
+          <p>每月定期更新角色與劇情資訊</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        <div>
+          <h4>語言</h4>
+          <p>繁體中文 / 日本語</p>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        <div>
+          <h4>版權聲明</h4>
+          <p>本站為粉絲自製形象網站，所有版權歸原作者渡辺航及秋田書店所有。</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <form class="contact-form" onsubmit="return false;">
+        <input class="form-input" type="text" placeholder="您的姓名">
+        <input class="form-input" type="email" placeholder="電子郵件地址">
+        <input class="form-input" type="text" placeholder="主旨">
+        <textarea class="form-input" placeholder="留言內容..."></textarea>
+        <button class="form-btn" type="submit">送出訊息</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2024 飆速宅男粉絲形象網站 — 非官方製作，僅供學術用途</p>
+  <div class="footer-logo">YOWAMUSHI <span>PEDAL</span></div>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.char-card, .arc-item, .link-card, .about-card, .about-text').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
