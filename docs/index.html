@@ -178,66 +178,208 @@
   /* ── CHARACTERS ── */
   #characters { background: var(--charcoal); }
   #characters .section-title { color: var(--white); }
-  .chars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px; }
-  .char-card {
-    background: #242424;
-    padding: 28px 24px 24px;
-    position: relative; overflow: hidden;
-    transition: background 0.2s;
-    cursor: default;
+
+  /* Trigger button that shows on hover */
+  .char-trigger-wrap {
+    display: inline-block;
+    position: relative;
   }
-  .char-card:hover { background: #2e2e2e; }
-  .char-card::before {
-    content: ''; position: absolute;
-    top: 0; left: 0; width: 3px; height: 0;
-    background: var(--red);
-    transition: height 0.3s ease;
-  }
-  .char-card:hover::before { height: 100%; }
-  .char-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 48px; color: rgba(255,255,255,0.05);
-    line-height: 1; position: absolute; top: 12px; right: 16px;
-  }
-  .char-badge {
-    display: inline-block; font-size: 10px; letter-spacing: 2px;
-    text-transform: uppercase; padding: 3px 8px;
+  .char-trigger-btn {
+    display: inline-flex; align-items: center; gap: 10px;
     background: var(--red); color: var(--white);
-    margin-bottom: 12px;
-  }
-  .char-name {
+    border: none; cursor: pointer;
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 24px; color: var(--white); letter-spacing: 1px;
-    margin-bottom: 4px;
+    font-size: 16px; letter-spacing: 3px;
+    padding: 14px 28px;
+    transition: background 0.2s;
   }
-  .char-jp { font-size: 11px; color: rgba(255,255,255,0.35); margin-bottom: 12px; }
-  .char-desc { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+  .char-trigger-btn:hover { background: var(--red-deep); }
+  .char-trigger-btn .arrow {
+    display: inline-block;
+    transition: transform 0.3s;
+    font-style: normal;
+  }
+  .char-trigger-wrap:hover .arrow { transform: rotate(180deg); }
+
+  /* Dropdown panel */
+  .char-dropdown {
+    position: absolute; top: 100%; left: 0;
+    width: 720px;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-top: 2px solid var(--red);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column;
+  }
+  .char-trigger-wrap:hover .char-dropdown {
+    opacity: 1; pointer-events: all; transform: translateY(0);
+  }
+  .dropdown-team-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px; letter-spacing: 4px;
+    padding: 10px 20px 6px;
+    color: rgba(255,255,255,0.3);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .dropdown-team-label.hakone { color: rgba(180,180,180,0.4); }
+  .dropdown-list {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    border-right: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+    position: relative;
+  }
+  .dropdown-item:hover { background: rgba(192,57,43,0.15); }
+  .dropdown-item:hover .di-name { color: var(--white); }
+  .di-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; color: rgba(255,255,255,0.1);
+    line-height: 1; flex-shrink: 0; width: 28px;
+  }
+  .di-info { min-width: 0; }
+  .di-name {
+    font-size: 14px; font-weight: 700;
+    color: rgba(255,255,255,0.75);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color 0.15s;
+  }
+  .di-role {
+    font-size: 10px; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.3); margin-top: 2px;
+  }
+  .di-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-left: auto;
+    background: var(--red);
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .dropdown-item:hover .di-dot { opacity: 1; }
+
+  /* ── MODAL ── */
+  .char-modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .char-modal-overlay.active { opacity: 1; pointer-events: all; }
+  .char-modal {
+    background: #1c1c1c;
+    width: min(640px, 92vw);
+    border-top: 3px solid var(--red);
+    position: relative;
+    transform: translateY(24px) scale(0.97);
+    transition: transform 0.3s ease, opacity 0.3s;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .char-modal-overlay.active .char-modal {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .modal-header {
+    padding: 36px 40px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+  }
+  .modal-header-left { flex: 1; }
+  .modal-badge {
+    display: inline-block; font-size: 10px; letter-spacing: 2.5px;
+    text-transform: uppercase; padding: 4px 10px;
+    background: var(--red); color: var(--white);
+    margin-bottom: 14px;
+  }
+  .modal-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; color: var(--white); letter-spacing: 2px;
+    line-height: 1; margin-bottom: 6px;
+  }
+  .modal-jp { font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 2px; }
+  .modal-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; color: rgba(255,255,255,0.04);
+    line-height: 1; flex-shrink: 0;
+    align-self: center;
+  }
+  .modal-body { padding: 28px 40px 36px; }
+  .modal-desc {
+    font-size: 14px; color: rgba(255,255,255,0.6);
+    line-height: 1.9; margin-bottom: 24px;
+  }
+  .modal-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .modal-stat {
+    background: #242424;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .ms-label { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 6px; }
+  .ms-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--white); letter-spacing: 1px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;
+    color: rgba(255,255,255,0.85); font-size: 20px;
+    line-height: 1; transition: color 0.2s, background 0.2s;
+    padding: 4px 10px; border-radius: 3px;
+  }
+  .modal-close:hover { color: var(--white); background: rgba(255,255,255,0.2); }
+  .modal-accent-bar {
+    height: 3px;
+    background: linear-gradient(to right, var(--red), var(--orange));
+    margin-bottom: 0;
+  }
 
   /* ── STORY ── */
   #story { background: #fff; }
-  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-  .story-visual {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+
+  /* Arc trigger — reuses char-trigger-wrap/btn/dropdown mechanics */
+  #story .char-trigger-wrap { display: inline-block; }
+  #story .char-trigger-btn { background: var(--charcoal); }
+  #story .char-trigger-btn:hover { background: #111; }
+  #story .char-dropdown {
+    width: 680px;
+    border-top-color: var(--orange);
   }
-  .story-tile {
-    aspect-ratio: 1;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Bebas Neue', sans-serif;
-    letter-spacing: 1px; font-size: 13px;
+  #story .dropdown-team-label { color: rgba(0,0,0,0); height: 0; padding: 0; border: none; } /* hide team label in story */
+  #story .dropdown-list { grid-template-columns: repeat(2, 1fr); }
+  #story .dropdown-item:hover { background: rgba(230,126,34,0.12); }
+  #story .dropdown-item:hover .di-dot { opacity:1; background: var(--orange); }
+  #story .di-dot { background: var(--orange); }
+
+  /* Story Modal extras */
+  #storyModal .modal-accent-bar { background: linear-gradient(to right, var(--charcoal), var(--orange)); }
+  #storyModal .modal-badge { background: var(--charcoal); }
+  #storyModal .modal-name { font-size: 32px; }
+  .arc-highlights { margin-top: 24px; }
+  .arc-highlights-title {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.3); margin-bottom: 12px;
   }
-  .tile-red { background: var(--red); color: var(--white); font-size: 28px; }
-  .tile-orange { background: var(--orange); color: var(--white); }
-  .tile-dark { background: var(--charcoal); color: rgba(255,255,255,0.6); font-size: 11px; letter-spacing: 3px; }
-  .tile-cream { background: var(--cream); color: var(--charcoal); }
-  .arc-list { list-style: none; }
-  .arc-item { display: flex; gap: 20px; margin-bottom: 28px; }
-  .arc-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 32px; color: var(--red);
-    line-height: 1; flex-shrink: 0; width: 40px;
+  .arc-scene-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .arc-scene {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.04);
+    border-left: 2px solid var(--orange);
   }
-  .arc-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-  .arc-body p { font-size: 13px; color: var(--gray); line-height: 1.7; }
+  .arc-scene-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .arc-scene-text { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+  .arc-scene-text strong { color: rgba(255,255,255,0.85); font-weight: 600; display: block; margin-bottom: 2px; }
 
   /* ── LINKS ── */
   #links { background: var(--cream); }
@@ -432,135 +574,192 @@
   <p class="section-label" style="color:var(--orange)">主要角色</p>
   <h2 class="section-title">競技者們</h2>
   <div class="divider"></div>
-  <!-- 總北高中 -->
-  <p style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:var(--orange); margin-bottom:12px; margin-top:8px;">SOUHOKU — 總北高中</p>
-  <div class="chars-grid" style="margin-bottom:3px;">
-    <div class="char-card">
-      <span class="char-num">01</span>
-      <div class="char-badge">總北 · 主角</div>
-      <div class="char-name">小野田 坂道</div>
-      <div class="char-jp">Onoda Sakamichi</div>
-      <div class="char-desc">宅男出身的天才爬坡手，以超人的轉速與不屈不撓的意志克服所有對手。喜歡高喊「よし、行くぞ！」靠著對動漫的熱情燃燒出難以置信的潛能。</div>
+
+  <p style="font-size:13px; color:rgba(255,255,255,0.35); margin-bottom:32px; letter-spacing:1px;">
+    將滑鼠移至下方按鈕，選擇角色後點擊查看完整介紹
+  </p>
+
+  <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
+
+    <!-- SOUHOKU TRIGGER -->
+    <div class="char-trigger-wrap">
+      <button class="char-trigger-btn">
+        <span>總北高中</span>
+        <i class="arrow">▾</i>
+      </button>
+      <div class="char-dropdown">
+        <div class="dropdown-team-label">SOUHOKU — 総北高校</div>
+        <div class="dropdown-list">
+          <div class="dropdown-item" data-char="onoda">
+            <span class="di-num">01</span>
+            <div class="di-info">
+              <div class="di-name">小野田 坂道</div>
+              <div class="di-role">主角 · 爬坡</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="imaizumi">
+            <span class="di-num">02</span>
+            <div class="di-info">
+              <div class="di-name">今泉 俊輔</div>
+              <div class="di-role">全能</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="naruko">
+            <span class="di-num">03</span>
+            <div class="di-info">
+              <div class="di-name">鳴子 章吉</div>
+              <div class="di-role">衝刺</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="kinjou">
+            <span class="di-num">04</span>
+            <div class="di-info">
+              <div class="di-name">金城 真護</div>
+              <div class="di-role">隊長 · 全能</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="makishima">
+            <span class="di-num">05</span>
+            <div class="di-info">
+              <div class="di-name">巻島 裕介</div>
+              <div class="di-role">爬坡</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="tadokoro">
+            <span class="di-num">06</span>
+            <div class="di-info">
+              <div class="di-name">田所 迅</div>
+              <div class="di-role">輔助 · 衝刺</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="teshima">
+            <span class="di-num">07</span>
+            <div class="di-info">
+              <div class="di-name">手嶋 純太</div>
+              <div class="di-role">新隊長 · 策略</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+          <div class="dropdown-item" data-char="aoyagi">
+            <span class="di-num">08</span>
+            <div class="di-info">
+              <div class="di-name">青八木 一</div>
+              <div class="di-role">輔助</div>
+            </div>
+            <span class="di-dot"></span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="char-card">
-      <span class="char-num">02</span>
-      <div class="char-badge" style="background:var(--orange)">總北 · 全能</div>
-      <div class="char-name">今泉 俊輔</div>
-      <div class="char-jp">Imaizumi Shunsuke</div>
-      <div class="char-desc">全能型選手，擁有卓越的爬坡與衝刺實力，目標是超越宿敵手嶋。外冷內熱，對勝利的執念是全隊最強。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">03</span>
-      <div class="char-badge" style="background:var(--orange)">總北 · 衝刺</div>
-      <div class="char-name">鳴子 章吉</div>
-      <div class="char-jp">Naruko Shoukichi</div>
-      <div class="char-desc">大阪出身的平地衝刺王，個性熱情豪爽，以超高迴轉速在直線路段爆發出驚人最高時速，口頭禪「速い！」</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">04</span>
-      <div class="char-badge" style="background:var(--red-deep)">總北 · 隊長</div>
-      <div class="char-name">金城 真護</div>
-      <div class="char-jp">Kinjou Shingo</div>
-      <div class="char-desc">總北三年級前隊長，鋼鐵般的意志與冷靜戰術頭腦帶領團隊奪冠。以「全力」二字貫徹始終，是全隊最強精神支柱。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">05</span>
-      <div class="char-badge" style="background:var(--red-deep)">總北 · 爬坡</div>
-      <div class="char-name">巻島 裕介</div>
-      <div class="char-jp">Makishima Yuusuke</div>
-      <div class="char-desc">身形纖長的天才爬坡手，獨特的蛇行踩踏技術讓對手難以捉摸。個性孤傲卻對隊友忠誠，英國留學後更上一層樓。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">06</span>
-      <div class="char-badge" style="background:var(--red-deep)">總北 · 輔助</div>
-      <div class="char-name">田所 迅</div>
-      <div class="char-jp">Tadokoro Jin</div>
-      <div class="char-desc">總北前三年最強的平地衝刺手，體型魁梧但爆發力驚人，對後輩充滿溫情。全隊的大哥形象深入人心。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">07</span>
-      <div class="char-badge" style="background:var(--orange)">總北 · 副隊長</div>
-      <div class="char-name">東堂 盡八</div>
-      <div class="char-jp">Toudou Jinpachi</div>
-      <div class="char-desc">…實為箱根學園選手，但與巻島的「山神」宿命對決堪稱全作最精彩對決之一，特此列為必知人物。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">08</span>
-      <div class="char-badge">總北 · 二年</div>
-      <div class="char-name">手嶋 純太</div>
-      <div class="char-jp">Teshima Junta</div>
-      <div class="char-desc">坂道同期的二年級選手，後成為新隊長。沒有突出天賦，但憑藉縝密的戰術思維與不服輸的鬥志彌補先天不足。</div>
-    </div>
-    <div class="char-card">
-      <span class="char-num">09</span>
-      <div class="char-badge">總北 · 二年</div>
-      <div class="char-name">荒木 辰也</div>
-      <div class="char-jp">Aoyagi Hajime</div>
-      <div class="char-desc">手嶋的搭檔，沉默寡言但內心情感豐沛。以穩定的輔助能力支援隊友，雙人組合在全國賽留下深刻印記。</div>
+
+    <!-- HAKONE TRIGGER -->
+    <div class="char-trigger-wrap">
+      <button class="char-trigger-btn" style="background:#444;">
+        <span>箱根學園</span>
+        <i class="arrow">▾</i>
+      </button>
+      <div class="char-dropdown" style="border-top-color:#888;">
+        <div class="dropdown-team-label hakone">HAKONE GAKUEN — 箱根学園</div>
+        <div class="dropdown-list">
+          <div class="dropdown-item" data-char="fukutomi">
+            <span class="di-num">01</span>
+            <div class="di-info">
+              <div class="di-name">福富 壽一</div>
+              <div class="di-role">隊長 · 全能</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="toudou">
+            <span class="di-num">02</span>
+            <div class="di-info">
+              <div class="di-name">東堂 盡八</div>
+              <div class="di-role">山神 · 爬坡</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="shinkai">
+            <span class="di-num">03</span>
+            <div class="di-info">
+              <div class="di-name">新開 隼人</div>
+              <div class="di-role">衝刺</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="arakita">
+            <span class="di-num">04</span>
+            <div class="di-info">
+              <div class="di-name">荒北 靖友</div>
+              <div class="di-role">輔助</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="manami">
+            <span class="di-num">05</span>
+            <div class="di-info">
+              <div class="di-name">真波 山岳</div>
+              <div class="di-role">爬坡</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="izumida">
+            <span class="di-num">06</span>
+            <div class="di-info">
+              <div class="di-name">泉田 塔一郎</div>
+              <div class="di-role">策略 · 輔助</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="kuroda">
+            <span class="di-num">07</span>
+            <div class="di-info">
+              <div class="di-name">黑田 雪成</div>
+              <div class="di-role">全能</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+          <div class="dropdown-item" data-char="doubashi">
+            <span class="di-num">08</span>
+            <div class="di-info">
+              <div class="di-name">道馳 誠一郎</div>
+              <div class="di-role">新衝刺</div>
+            </div>
+            <span class="di-dot" style="background:#888;"></span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 箱根學園 -->
-  <p style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#aaa; margin-bottom:12px; margin-top:32px;">HAKONE GAKUEN — 箱根學園</p>
-  <div class="chars-grid">
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">01</span>
-      <div class="char-badge" style="background:#333">箱根 · 絕對王者</div>
-      <div class="char-name">福富 壽一</div>
-      <div class="char-jp">Fukutomi Juichi</div>
-      <div class="char-desc">箱根學園前隊長，全能型菁英，以「絕對的速度」統領隊伍。冷靜威嚴的王者氣場讓對手望而生畏。</div>
+  <!-- decorative roadstripe inside section -->
+  <div style="margin-top:64px; height:1px; background:rgba(255,255,255,0.06);"></div>
+  <p style="margin-top:24px; font-size:11px; letter-spacing:3px; color:rgba(255,255,255,0.15); text-transform:uppercase;">Total: 17 Riders — Souhoku × Hakone Gakuen</p>
+</section>
+
+<!-- CHARACTER MODAL -->
+<div class="char-modal-overlay" id="charModal">
+  <div class="char-modal" id="charModalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-accent-bar"></div>
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-badge" id="mBadge">總北 · 主角</div>
+        <div class="modal-name" id="mName">小野田 坂道</div>
+        <div class="modal-jp" id="mJp">Onoda Sakamichi</div>
+      </div>
+      <div class="modal-num" id="mNum">01</div>
     </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">02</span>
-      <div class="char-badge" style="background:#333">箱根 · 山神</div>
-      <div class="char-name">東堂 盡八</div>
-      <div class="char-jp">Toudou Jinpachi</div>
-      <div class="char-desc">自稱「箱根山神」的頂級爬坡手，與巻島裕介的宿命對決是全作最動人的名場面之一。自戀但重義氣。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">03</span>
-      <div class="char-badge" style="background:#333">箱根 · 衝刺</div>
-      <div class="char-name">手嶋 純太</div>
-      <div class="char-jp">Shinkai Hayato</div>
-      <div class="char-desc">箱根學園前三年衝刺王，外型俊朗，綽號「白兔」。衝刺時的爆發力讓對手無從追趕，是田所最強的剋星。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">04</span>
-      <div class="char-badge" style="background:#333">箱根 · 輔助</div>
-      <div class="char-name">荒北 靖友</div>
-      <div class="char-jp">Arakita Yasutomo</div>
-      <div class="char-desc">外表粗獷豪放，實為全隊最無私的輔助型選手，為隊友犧牲自我是他最閃耀的時刻。全作人氣最高配角之一。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">05</span>
-      <div class="char-badge" style="background:#333">箱根 · 爬坡</div>
-      <div class="char-name">真波 山岳</div>
-      <div class="char-jp">Manami Sangaku</div>
-      <div class="char-desc">天才型爬坡手，感受著山風與重力的詩意騎乘，是小野田最重要的競爭對手與靈魂知己。少言卻讓人印象深刻。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">06</span>
-      <div class="char-badge" style="background:#222">箱根 · 新隊長</div>
-      <div class="char-name">新開 隼人</div>
-      <div class="char-jp">Shinkai Hayato</div>
-      <div class="char-desc">第二代衝刺核心，哥哥新開悠人的背影是他最大的動力。在哥哥受傷後扛起衝刺重任，被稱為「新白兔」。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">07</span>
-      <div class="char-badge" style="background:#222">箱根 · 策略</div>
-      <div class="char-name">泉田 塔一郎</div>
-      <div class="char-jp">Izumida Touichirou</div>
-      <div class="char-desc">個性獨特，以「腹筋Andy & Frank」著稱，是箱根學園令人印象深刻的個性派選手，在衝刺輔助上有出色表現。</div>
-    </div>
-    <div class="char-card" style="border-top: 2px solid #555;">
-      <span class="char-num">08</span>
-      <div class="char-badge" style="background:#222">箱根 · 全能</div>
-      <div class="char-name">黑田 雪成</div>
-      <div class="char-jp">Kuroda Yukinari</div>
-      <div class="char-desc">真波的同期，沉穩內斂的全能選手。對真波的超然天賦既欽佩又不甘示弱，以不服輸的鬥志追趕天才的背影。</div>
+    <div class="modal-body">
+      <p class="modal-desc" id="mDesc"></p>
+      <div class="modal-stats" id="mStats"></div>
     </div>
   </div>
-</section>
+</div>
 
 <div class="road-stripe"></div>
 
@@ -569,55 +768,105 @@
   <p class="section-label">劇情篇章</p>
   <h2 class="section-title">熱血の軌跡</h2>
   <div class="divider"></div>
-  <div class="story-grid">
-    <div class="story-visual">
-      <div class="story-tile tile-red">
-        <span>INTER<br>HIGH</span>
-      </div>
-      <div class="story-tile tile-dark">
-        <span>HAKONE<br>GAKUEN</span>
-      </div>
-      <div class="story-tile tile-cream">
-        <span style="font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:2px; color:var(--charcoal)">YOWAMUSHI<br>PEDAL</span>
-      </div>
-      <div class="story-tile tile-orange">
-        <span>SOUHOKU</span>
-      </div>
-    </div>
-    <div>
-      <ul class="arc-list">
-        <li class="arc-item">
-          <div class="arc-num">01</div>
-          <div class="arc-body">
-            <h4>相遇與起點</h4>
-            <p>坂道為了加入動漫社而開始接觸自行車競技部，在與今泉、鳴子相識後，正式踏上競速之路。</p>
+
+  <p style="font-size:13px; color:var(--gray); margin-bottom:32px; letter-spacing:1px;">
+    將滑鼠移至下方按鈕，選擇篇章後點擊查看關鍵對決與名場面
+  </p>
+
+  <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;">
+    <div class="char-trigger-wrap" id="storyTrigger">
+      <button class="char-trigger-btn" style="background:var(--charcoal);">
+        <span>選擇篇章</span>
+        <i class="arrow">▾</i>
+      </button>
+      <div class="char-dropdown" style="border-top-color:var(--orange); width:680px;">
+        <div class="dropdown-list" style="grid-template-columns: repeat(2,1fr);">
+
+          <div class="dropdown-item" data-arc="arc01" style="grid-column:1;">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">01</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">相遇與起點</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">入部篇 · 新人合宿</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
           </div>
-        </li>
-        <li class="arc-item">
-          <div class="arc-num">02</div>
-          <div class="arc-body">
-            <h4>第一屆全國高中聯賽</h4>
-            <p>總北對決箱根學園，史詩般的三日賽程橫跨山嶽與平地，最終在終點線上演生死之戰。</p>
+
+          <div class="dropdown-item" data-arc="arc02">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">02</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">第一屆全國高中聯賽</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">INTER HIGH · 三日決戰</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
           </div>
-        </li>
-        <li class="arc-item">
-          <div class="arc-num">03</div>
-          <div class="arc-body">
-            <h4>新世代崛起</h4>
-            <p>前輩畢業後，坂道以隊長身分帶領新成員，在更艱苦的逆境中重新追求冠軍的榮耀。</p>
+
+          <div class="dropdown-item" data-arc="arc03">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">03</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">第二屆全國高中聯賽</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">衛冕之戰 · 新舊世代</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
           </div>
-        </li>
-        <li class="arc-item">
-          <div class="arc-num">04</div>
-          <div class="arc-body">
-            <h4>宅男的最終衝刺</h4>
-            <p>在動漫歌曲的旋律中，坂道以獨特的上把姿勢突破體能極限，完成他最閃耀的登頂時刻。</p>
+
+          <div class="dropdown-item" data-arc="arc04">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">04</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">新世代崛起</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">坂道成為隊長 · 第三屆</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
           </div>
-        </li>
-      </ul>
+
+          <div class="dropdown-item" data-arc="arc05">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">05</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">宅男的最終衝刺</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">登頂 · 動漫歌決勝</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
+          </div>
+
+          <div class="dropdown-item" data-arc="arc06">
+            <span class="di-num" style="color:rgba(255,255,255,0.15);">06</span>
+            <div class="di-info">
+              <div class="di-name" style="color:rgba(255,255,255,0.85);">箱根學園的榮耀</div>
+              <div class="di-role" style="color:rgba(255,255,255,0.4);">對手視角 · 王者的孤獨</div>
+            </div>
+            <span class="di-dot" style="background:var(--orange);"></span>
+          </div>
+
+        </div>
+      </div>
     </div>
   </div>
+
+  <div style="margin-top:64px; height:1px; background:rgba(0,0,0,0.06);"></div>
+  <p style="margin-top:24px; font-size:11px; letter-spacing:3px; color:rgba(0,0,0,0.15); text-transform:uppercase;">6 Story Arcs — Inter High × Generation × Rivalry</p>
 </section>
+
+<!-- STORY MODAL -->
+<div class="char-modal-overlay" id="storyModal">
+  <div class="char-modal" id="storyModalBox">
+    <button class="modal-close" id="storyModalClose">✕</button>
+    <div class="modal-accent-bar" style="background:linear-gradient(to right, var(--charcoal), var(--orange));"></div>
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-badge" id="sBadge" style="background:var(--charcoal);"></div>
+        <div class="modal-name" id="sName" style="font-size:28px; line-height:1.2;"></div>
+        <div class="modal-jp" id="sJp"></div>
+      </div>
+      <div class="modal-num" id="sNum"></div>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="sDesc"></p>
+      <div class="arc-highlights">
+        <div class="arc-highlights-title">關鍵對決 &amp; 名場面</div>
+        <ul class="arc-scene-list" id="sScenes"></ul>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- LINKS -->
 <section id="links">
@@ -723,26 +972,163 @@
 </footer>
 
 <script>
+  // ── Character data ──
+  const CHARS = {
+    onoda:    { num:'01', badge:'總北 · 主角', badgeColor:'#C0392B', name:'小野田 坂道', jp:'Onoda Sakamichi', desc:'宅男出身的天才爬坡手，以超人的迴轉速與不屈不撓的意志克服所有對手。喜歡高喊「よし、行くぞ！」靠著對動漫的熱情燃燒出難以置信的潛能，是讓所有人刮目相看的奇蹟主角。', stats:[{l:'特性',v:'爬坡'},{l:'迴轉速',v:'S+'},{l:'精神力',v:'S+'}] },
+    imaizumi: { num:'02', badge:'總北 · 全能', badgeColor:'#E67E22', name:'今泉 俊輔', jp:'Imaizumi Shunsuke', desc:'擁有卓越的爬坡與衝刺實力的全能型選手，目標是超越宿敵。外冷內熱，對勝利的執念是全隊最強。在與坂道相遇後逐漸打開心防，成為不可缺少的夥伴。', stats:[{l:'特性',v:'全能'},{l:'爬坡',v:'A+'},{l:'衝刺',v:'A+'}] },
+    naruko:   { num:'03', badge:'總北 · 衝刺', badgeColor:'#E67E22', name:'鳴子 章吉', jp:'Naruko Shoukichi', desc:'大阪出身的平地衝刺王，個性熱情豪爽，以超高迴轉速在直線路段爆發出驚人最高時速。口頭禪「速い！」，對速度有著純粹的執著與驕傲。', stats:[{l:'特性',v:'衝刺'},{l:'最高速',v:'S'},{l:'平地',v:'S'}] },
+    kinjou:   { num:'04', badge:'總北 · 隊長', badgeColor:'#922B21', name:'金城 真護', jp:'Kinjou Shingo', desc:'總北三年級前隊長，鋼鐵般的意志與冷靜的戰術頭腦帶領團隊奪冠。以「全力」二字貫徹始終，是全隊最強的精神支柱，也是後輩們永遠仰望的背影。', stats:[{l:'特性',v:'全能'},{l:'戰術',v:'S'},{l:'領導力',v:'S+'}] },
+    makishima:{ num:'05', badge:'總北 · 爬坡', badgeColor:'#922B21', name:'巻島 裕介', jp:'Makishima Yuusuke', desc:'身形纖長的天才爬坡手，獨特的蛇行踩踏技術讓對手難以捉摸。個性孤傲卻對隊友忠誠，英國留學後更上一層樓。與東堂的「山神對決」是全作名場面。', stats:[{l:'特性',v:'爬坡'},{l:'爬山',v:'S'},{l:'技巧',v:'S+'}] },
+    tadokoro: { num:'06', badge:'總北 · 輔助', badgeColor:'#922B21', name:'田所 迅', jp:'Tadokoro Jin', desc:'總北前三年最強的平地衝刺手，體型魁梧但爆發力驚人，對後輩充滿溫情。全隊的大哥形象深入人心，犧牲自我護送隊友的場面讓無數讀者落淚。', stats:[{l:'特性',v:'衝刺'},{l:'平地',v:'S'},{l:'體力',v:'S'}] },
+    teshima:  { num:'07', badge:'總北 · 新隊長', badgeColor:'#C0392B', name:'手嶋 純太', jp:'Teshima Junta', desc:'坂道的學長，後成為新任隊長。沒有突出天賦，但憑藉縝密的戰術思維與不服輸的鬥志彌補先天不足。以「努力者」的身分展現了另一種熱血。', stats:[{l:'特性',v:'策略'},{l:'戰術',v:'A+'},{l:'意志力',v:'S'}] },
+    aoyagi:   { num:'08', badge:'總北 · 輔助', badgeColor:'#C0392B', name:'青八木 一', jp:'Aoyagi Hajime', desc:'手嶋的搭檔，沉默寡言但內心情感豐沛。以穩定的輔助能力支援隊友，雙人組合在全國賽留下深刻印記，是一位越了解越喜歡的角色。', stats:[{l:'特性',v:'輔助'},{l:'穩定性',v:'A'},{l:'默契',v:'S'}] },
+    fukutomi: { num:'01', badge:'箱根 · 絕對王者', badgeColor:'#444', name:'福富 壽一', jp:'Fukutomi Juichi', desc:'箱根學園前隊長，全能型菁英，以「絕對的速度」統領隊伍。冷靜威嚴的王者氣場讓對手望而生畏，是箱根學園最強的象徵。', stats:[{l:'特性',v:'全能'},{l:'絕對速度',v:'S+'},{l:'領導力',v:'S+'}] },
+    toudou:   { num:'02', badge:'箱根 · 山神', badgeColor:'#555', name:'東堂 盡八', jp:'Toudou Jinpachi', desc:'自稱「箱根山神」的頂級爬坡手，與巻島裕介的宿命對決是全作最動人的名場面之一。自戀但重義氣，深受書迷喜愛的超高人氣角色。', stats:[{l:'特性',v:'爬坡'},{l:'爬山',v:'S+'},{l:'魅力',v:'SS'}] },
+    shinkai:  { num:'03', badge:'箱根 · 衝刺王', badgeColor:'#555', name:'新開 隼人', jp:'Shinkai Hayato', desc:'箱根學園衝刺核心，哥哥新開悠人的背影是他最大的動力。在哥哥受傷後扛起衝刺重任，以爆發性的速度讓對手絕望，綽號「白兔」。', stats:[{l:'特性',v:'衝刺'},{l:'最高速',v:'S+'},{l:'爆發',v:'S+'}] },
+    arakita:  { num:'04', badge:'箱根 · 輔助', badgeColor:'#555', name:'荒北 靖友', jp:'Arakita Yasutomo', desc:'外表粗獷豪放，實為全隊最無私的輔助型選手，為隊友犧牲自我是他最閃耀的時刻。全作人氣最高配角之一，與福富之間的情誼令人動容。', stats:[{l:'特性',v:'輔助'},{l:'犧牲精神',v:'S+'},{l:'人氣',v:'SS'}] },
+    manami:   { num:'05', badge:'箱根 · 爬坡', badgeColor:'#555', name:'真波 山岳', jp:'Manami Sangaku', desc:'天才型爬坡手，感受著山風與重力的詩意騎乘，是小野田最重要的競爭對手與靈魂知己。少言卻讓人印象深刻，每次出場都帶來震撼。', stats:[{l:'特性',v:'爬坡'},{l:'天賦',v:'S+'},{l:'爬山',v:'S+'}] },
+    izumida:  { num:'06', badge:'箱根 · 策略', badgeColor:'#333', name:'泉田 塔一郎', jp:'Izumida Touichirou', desc:'個性獨特，以「腹筋Andy & Frank」著稱，是箱根學園令人印象深刻的個性派選手，在衝刺輔助與策略執行上有出色表現。', stats:[{l:'特性',v:'輔助'},{l:'個性',v:'SS'},{l:'腹筋',v:'???'}] },
+    kuroda:   { num:'07', badge:'箱根 · 全能', badgeColor:'#333', name:'黑田 雪成', jp:'Kuroda Yukinari', desc:'真波的同期，沉穩內斂的全能選手。對真波的超然天賦既欽佩又不甘示弱，以不服輸的鬥志追趕天才的背影，展現另一種形式的熱血。', stats:[{l:'特性',v:'全能'},{l:'穩定性',v:'A+'},{l:'意志',v:'S'}] },
+    doubashi: { num:'08', badge:'箱根 · 衝刺', badgeColor:'#333', name:'道馳 誠一郎', jp:'Doubashi Seiichiro', desc:'箱根學園的大型衝刺手，體格壯碩宛如岩石，以壓倒性的體能強行碾壓對手。外表可怕但對箱根學園忠心耿耿，是讓所有衝刺手膽寒的存在。', stats:[{l:'特性',v:'衝刺'},{l:'體型',v:'S+'},{l:'壓制力',v:'S'}] },
+  };
+
+  // ── Story arc data ──
+  const ARCS = {
+    arc01: {
+      num:'01', badge:'入部篇 · 新人合宿', name:'相遇與起點', jp:'ENCOUNTER & DEPARTURE',
+      desc:'熱愛動漫的宅男小野田坂道，為了找到同好加入動漫社，卻在機緣巧合下接觸了自行車競技部。他毫不知情地以每週兩次往返秋葉原的路程，鍛鍊出驚人的爬坡實力。一切從這裡開始。',
+      scenes:[
+        { icon:'⚡', title:'坂道 vs 今泉 — 放學後的坡道賭注', text:'今泉為了阻止坂道加入競技部而提出賭注，卻在公路上被這個「宅男」以奇特的上把姿勢逼出全力，震驚無比。' },
+        { icon:'🌀', title:'坂道 vs 鳴子 — 速度的洗禮', text:'大阪轉學生鳴子以「紅色閃電」之名出現，與坂道的迴轉速對決讓雙方都留下深刻印象，奠定了三人搭檔的基礎。' },
+        { icon:'⛰️', title:'新人合宿爬山計時賽', text:'全隊新人在千葉的山地進行淘汰制計時賽，坂道首次以動漫歌曲催動節奏，跌跌撞撞卻咬牙登頂，正式被認可為競技部一員。' },
+      ]
+    },
+    arc02: {
+      num:'02', badge:'INTER HIGH · 第一屆', name:'第一屆全國高中聯賽', jp:'1ST INTER HIGH',
+      desc:'總北高中首次以新陣容踏上全國賽的舞台。橫跨三天的山地賽程，每一天都是對體能與意志的極限考驗。宿敵箱根學園虎視眈眈，而坂道這個宅男，將在終點線寫下令所有人震驚的奇蹟。',
+      scenes:[
+        { icon:'🏔️', title:'巻島 vs 東堂 — 山神對決', text:'全作最具詩意的名場面。蛇行踩踏的怪人巻島與自稱山神的東堂，在山頂展開超越勝負的靈魂對話，最終巻島以一差之距奪得山岳積分。' },
+        { icon:'💨', title:'田所 vs 新開 — 巨人的衝刺', text:'兩隊衝刺王的生死對決。田所以帶傷之身護送隊友並正面迎戰「白兔」新開，拼盡全力後選擇讓出路，成為全作最催淚的犧牲場面之一。' },
+        { icon:'🎵', title:'坂道 vs 真波 — 動漫歌登頂', text:'第三天山頂決戰，坂道在極限中高唱動漫歌，以超高迴轉速逆轉超越真波，用一個宅男的方式寫下全國制霸的奇蹟終章。' },
+      ]
+    },
+    arc03: {
+      num:'03', badge:'INTER HIGH · 第二屆', name:'第二屆全國高中聯賽', jp:'2ND INTER HIGH',
+      desc:'金城、巻島、田所三位前輩畢業離隊，今泉與鳴子扛起大旗，而坂道也必須在沒有前輩的情況下獨當一面。面對同樣捲土重來的箱根學園，這屆的戰鬥更加殘酷。',
+      scenes:[
+        { icon:'🔥', title:'手嶋 vs 葦木場 — 努力者的意志', text:'毫無天賦卻靠戰術思維走到最後的手嶋，與強敵葦木場的對決是這屆最讓人動容的「普通人的熱血」名場面。' },
+        { icon:'🐇', title:'鳴子 vs 銅橋 — 大阪魂對決', text:'鳴子面對體型壓倒性巨大的銅橋衝刺王，在力量完全居於劣勢的情況下，以技巧與鬥志死死咬住，展現衝刺手的尊嚴。' },
+        { icon:'⛰️', title:'坂道 vs 真波 — 第二回合山頂', text:'宿命的兩人再度在山頂相遇。真波在風中微笑，坂道在歌聲中奔馳，這場對決已超越勝負，是靈魂層次的共鳴。' },
+      ]
+    },
+    arc04: {
+      num:'04', badge:'新生代 · 隊長篇', name:'新世代崛起', jp:'NEW GENERATION',
+      desc:'坂道正式升任隊長，帶領青八木、小鞠等新成員重建團隊。面對全新對手、全新的箱根學園陣容，他必須以隊長的身分思考整體，而非只是一個努力踩踏板的宅男。',
+      scenes:[
+        { icon:'👑', title:'坂道首次以隊長身分發號施令', text:'過去總是被帶領的坂道，第一次站在前方喊出「大家跟我來！」那瞬間的成長，是這篇最讓老讀者激動的名場面。' },
+        { icon:'🌱', title:'小鞠 · 石垣的新人覺醒', text:'新加入的後輩們在訓練與賽事中逐一突破極限，延續著總北一代傳一代的熱血精神。' },
+        { icon:'⚔️', title:'總北 vs 京伏 — 新宿敵登場', text:'強大的新對手京都伏見高中登場，以組織性的壓制戰術考驗著新生代總北，預告下一場全國賽將是全新的戰場。' },
+      ]
+    },
+    arc05: {
+      num:'05', badge:'終章 · 登頂決戰', name:'宅男的最終衝刺', jp:'OTAKU\'S FINAL CLIMB',
+      desc:'在動漫歌曲的旋律中，坂道以獨特的上把姿勢突破體能極限，完成他最閃耀的登頂時刻。這不只是比賽的終點，更是一個宅男用自己的方式証明：愛好本身就是力量。',
+      scenes:[
+        { icon:'🎶', title:'動漫歌催魂 — 迴轉速的極致', text:'「Love Hime」旋律響起的那一刻，坂道的雙腿超越了人類的極限。這個畫面已成為整部作品最具代表性的象徵。' },
+        { icon:'🏁', title:'終點線的奇蹟 — 最後一公尺', text:'與真波的最終決戰，以毫釐之差決出勝負。兩人在終點線前的最後一幕，讓無數讀者屏息落淚。' },
+        { icon:'🙌', title:'全隊的勝利 — 名字的呼喚', text:'坂道越過終點後回頭，呼喚每一位讓他到達這裡的夥伴名字。這個場景是全作情感最滿溢的收束。' },
+      ]
+    },
+    arc06: {
+      num:'06', badge:'箱根視角 · 外傳', name:'箱根學園的榮耀', jp:'HAKONE\'S PRIDE',
+      desc:'從對手的視角看這場漫長的戰爭。箱根學園的選手們各自揹負著不同的執念與故事，他們不是反派，而是同樣燃燒著青春的競爭者。王者的孤獨，也是一種熱血。',
+      scenes:[
+        { icon:'🗻', title:'荒北入隊的秘密 — 福富的約定', text:'荒北原本是棒球少年，卻因一次公路追逐被福富折服，從此走上自行車之路。兩人間的「男人約定」是箱根最動人的羈絆。' },
+        { icon:'👻', title:'東堂的自戀日記 — 山神的孤高', text:'東堂的內心獨白場景充滿喜感卻又莫名感動，「我東堂盡八能在此山與你相遇，實乃天意」已成粉絲最愛的名台詞。' },
+        { icon:'🐺', title:'福富的「絕對」— 王者的重量', text:'福富面對失利後的獨白，揭示了一個從不允許自己失敗的人，內心深處的脆弱與堅持。是讓人重新認識這個角色的關鍵場景。' },
+      ]
+    },
+  };
+
+  // ── Character Modal ──
+  const charOverlay = document.getElementById('charModal');
+  const modalClose = document.getElementById('modalClose');
+
+  function openCharModal(key) {
+    const c = CHARS[key];
+    if (!c) return;
+    document.getElementById('mBadge').textContent = c.badge;
+    document.getElementById('mBadge').style.background = c.badgeColor;
+    document.getElementById('mName').textContent = c.name;
+    document.getElementById('mJp').textContent = c.jp;
+    document.getElementById('mNum').textContent = c.num;
+    document.getElementById('mDesc').textContent = c.desc;
+    document.getElementById('mStats').innerHTML = c.stats.map(s =>
+      `<div class="modal-stat"><div class="ms-label">${s.l}</div><div class="ms-val">${s.v}</div></div>`
+    ).join('');
+    charOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCharModal() { charOverlay.classList.remove('active'); document.body.style.overflow = ''; }
+  modalClose.addEventListener('click', closeCharModal);
+  charOverlay.addEventListener('click', e => { if (e.target === charOverlay) closeCharModal(); });
+
+  document.querySelectorAll('.dropdown-item[data-char]').forEach(el => {
+    el.addEventListener('click', () => openCharModal(el.dataset.char));
+  });
+
+  // ── Story Modal ──
+  const storyOverlay = document.getElementById('storyModal');
+  const storyModalClose = document.getElementById('storyModalClose');
+
+  function openStoryModal(key) {
+    const a = ARCS[key];
+    if (!a) return;
+    document.getElementById('sBadge').textContent = a.badge;
+    document.getElementById('sName').textContent = a.name;
+    document.getElementById('sJp').textContent = a.jp;
+    document.getElementById('sNum').textContent = a.num;
+    document.getElementById('sDesc').textContent = a.desc;
+    document.getElementById('sScenes').innerHTML = a.scenes.map(s =>
+      `<li class="arc-scene">
+        <span class="arc-scene-icon">${s.icon}</span>
+        <div class="arc-scene-text"><strong>${s.title}</strong>${s.text}</div>
+      </li>`
+    ).join('');
+    storyOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeStoryModal() { storyOverlay.classList.remove('active'); document.body.style.overflow = ''; }
+  storyModalClose.addEventListener('click', closeStoryModal);
+  storyOverlay.addEventListener('click', e => { if (e.target === storyOverlay) closeStoryModal(); });
+
+  document.querySelectorAll('.dropdown-item[data-arc]').forEach(el => {
+    el.addEventListener('click', () => openStoryModal(el.dataset.arc));
+  });
+
+  // ── Global Esc ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCharModal(); closeStoryModal(); }
+  });
+
+  // ── Smooth scroll ──
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
       const target = document.querySelector(a.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   });
 
+  // ── Scroll reveal ──
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.style.opacity = '1';
-        e.target.style.transform = 'translateY(0)';
-      }
+      if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; }
     });
   }, { threshold: 0.12 });
 
-  document.querySelectorAll('.char-card, .arc-item, .link-card, .about-card, .about-text').forEach(el => {
+  document.querySelectorAll('.arc-item, .link-card, .about-card, .about-text, .char-trigger-wrap').forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(20px)';
     el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
